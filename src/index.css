@@ -1,0 +1,221 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "General Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Warm editorial canvas */
+  --color-cream-50: #faf8f4;
+  --color-cream-100: #f3eee6;
+  --color-cream-200: #e9e2d6;
+  --color-surface: #ffffff;
+
+  /* Warm ink */
+  --color-ink-900: #16110d;
+  --color-ink-700: #3a312a;
+  --color-ink-500: #6f655b;
+  --color-stone-400: #9a8f83;
+
+  /* Crimson accent (China corridor) */
+  --color-brand-400: #ef5a45;
+  --color-brand-500: #db3b2b;
+  --color-brand-600: #b62a1d;
+
+  --color-line: #e7dfd2;
+
+  /* Fixed text that sits on the crimson accent */
+  --color-oncrimson: #fff7f3;
+}
+
+:root {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-cream-50: #141009;
+  --color-cream-100: #1c160f;
+  --color-cream-200: #261d14;
+  --color-surface: #1b150e;
+
+  --color-ink-900: #f6efe4;
+  --color-ink-700: #d8cdbd;
+  --color-ink-500: #a99d8c;
+  --color-stone-400: #897e6f;
+
+  --color-line: #322619;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-line);
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-cream-50);
+    color: var(--color-ink-900);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+    transition:
+      background-color 0.4s cubic-bezier(0.23, 1, 0.32, 1),
+      color 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.02;
+  }
+  ::selection {
+    background-color: var(--color-brand-500);
+    color: var(--color-oncrimson);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+::-webkit-scrollbar { width: 11px; }
+::-webkit-scrollbar-track { background: var(--color-cream-100); }
+::-webkit-scrollbar-thumb { background: var(--color-cream-200); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-brand-500); }
+
+/* ---------- reactbits-style effects ---------- */
+
+/* Shiny gradient text */
+@keyframes shine {
+  to { background-position: 200% center; }
+}
+.shiny-text {
+  background: linear-gradient(
+    100deg,
+    var(--color-brand-600) 20%,
+    var(--color-brand-400) 40%,
+    var(--color-brand-600) 60%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 5s linear infinite;
+}
+
+/* Ambient page background map-grid (static, faded toward edges) */
+.map-grid {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--color-brand-500) 30%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 40px 40px;
+  opacity: 0.07;
+  -webkit-mask-image: radial-gradient(ellipse 78% 70% at 50% 38%, #000 28%, transparent 80%);
+  mask-image: radial-gradient(ellipse 78% 70% at 50% 38%, #000 28%, transparent 80%);
+}
+[data-theme="dark"] .map-grid { opacity: 0.10; }
+
+/* Aurora / soft mesh blobs */
+@keyframes aurora {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-5%, 4%) scale(1.12); }
+}
+.aurora { animation: aurora 16s ease-in-out infinite; }
+
+/* Marquee */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 28s linear infinite;
+}
+.marquee-pause:hover .marquee-track { animation-play-state: paused; }
+
+/* Corridor route dash */
+@keyframes corridor-dash {
+  to { stroke-dashoffset: -1000; }
+}
+.corridor-dash {
+  stroke-dasharray: 6 12;
+  animation: corridor-dash 18s linear infinite;
+}
+
+/* moving dot along corridor */
+@keyframes corridor-move {
+  0% { offset-distance: 0%; }
+  100% { offset-distance: 100%; }
+}
+
+@keyframes pin-pulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+.pin-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pin-pulse 3s ease-in-out infinite;
+}
+
+/* Spotlight card (mouse-follow glow via --mx/--my set in JS) */
+.spotlight {
+  position: relative;
+}
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    340px circle at var(--mx, 50%) var(--my, 0%),
+    color-mix(in oklab, var(--color-brand-500) 16%, transparent),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.spotlight:hover::before { opacity: 1; }
+
+/* Brand logo — invert lightness in dark mode, keep flag hues */
+[data-theme="dark"] .brand-logo {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* Press feedback + smooth hover.
+   Lift + active scale are BOTH defined here so they use the same transform
+   type — no jump when hover and :active overlap. */
+.press {
+  transition:
+    transform 0.25s cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 0.25s cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 0.25s cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 0.25s cubic-bezier(0.23, 1, 0.32, 1),
+    color 0.25s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.press:hover {
+  transform: translateY(-2px);
+}
+.press:active {
+  transform: translateY(-2px) scale(0.97);
+}
+
+/* Reduced motion: stop looping decorative animations only — keep hover/UI
+   transitions so interactive feedback (lift, color, shadow) still works. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .aurora,
+  .marquee-track,
+  .corridor-dash,
+  .pin-pulse,
+  .shiny-text {
+    animation: none !important;
+  }
+}
